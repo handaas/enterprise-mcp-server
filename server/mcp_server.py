@@ -54,13 +54,20 @@ def call_api(product_id: str, params: dict) -> dict:
     # 调用API
     url = f'https://console.handaas.com/api/v1/integrator/call_api/{INTEGRATOR_ID}'
     try:
-        response = requests.post(url, data=call_params)
+        response = requests.post(url, data=call_params, timeout=30)
         if response.status_code == 200:
-            response_json = response.json()
+            try:
+                response_json = response.json()
+            except ValueError:
+                return "查询失败：上游返回非 JSON 响应"
+            if not isinstance(response_json, dict):
+                return "查询失败：上游返回非对象响应"
             return response_json.get("data", None) or response_json.get("msgCN", None) or response_json
         else:
             return f"接口调用失败，状态码：{response.status_code}"
-    except Exception as e:
+    except requests.Timeout:
+        return "查询失败：上游请求超时"
+    except Exception:
         return "查询失败"
 
 @mcp.tool()
@@ -261,6 +268,46 @@ def enterprise_get_enterprise_main_person_info(keyword: str) -> dict:
         return main_person_info
     except Exception as e:
         return "查询失败"
+
+
+@mcp.tool()
+def enterprise_get_actual_controller(matchKeyword: str, keywordType: str = "name") -> dict:
+    """
+    查询企业实际控制人及其多层控股控制链路（兼容新增工具）。
+
+    参数:
+      - matchKeyword: 企业名称、企业ID、注册号或统一社会信用代码 类型：string
+      - keywordType: 主体类型枚举（name/nameId/regNumber/socialCreditCode），默认 name
+    返回值:
+      - entityId: 实际控制人主体ID
+      - name: 实际控制人名称
+      - entityType: 实际控制人类型
+      - percent: 直接持股或表决比例
+      - percentTotal: 累计控制比例
+      - pathCount: 控制链路数量
+      - paths: 多级控制路径明细
+    """
+    params = {"matchKeyword": matchKeyword, "keywordType": keywordType or "name"}
+    return call_api("669fa54f750987876317b308", params)
+
+
+@mcp.tool()
+def enterprise_get_four_level_graph(matchKeyword: str, keywordType: str = "name") -> dict:
+    """
+    一次性查询企业四级股权与对外投资穿透图谱（兼容新增工具）。
+
+    参数:
+      - matchKeyword: 企业名称、企业ID、注册号或统一社会信用代码 类型：string
+      - keywordType: 主体类型枚举（name/nameId/regNumber/socialCreditCode），默认 name
+    返回值:
+      - calHolderList: 工商公示股东多级穿透树
+      - calStockHolderList: 最新公示股东多级穿透树
+      - calInvestList: 对外投资多级穿透树
+      - isHolderOverLength: 股东列表是否超长截断
+      - isInvestOverLength: 对外投资是否超长截断
+    """
+    params = {"matchKeyword": matchKeyword, "keywordType": keywordType or "name"}
+    return call_api("66b0a51fce5e524754b85009", params)
 
 
 if __name__ == "__main__":

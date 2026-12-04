@@ -264,6 +264,14 @@ python server/mcp_server.py streamable-http
 2. 腾讯的高管团队信息
 3. 字节跳动的核心人员构成
 
+### enterprise_get_actual_controller (实际控制人查询·增量兼容)
+- **功能**: 查询企业实际控制人及其控制链路与累计控制比例（`669fa54f750987876317b308`）。
+- **参数**: `matchKeyword`（必需）、`keywordType`（可选，默认 `name`）。
+
+### enterprise_get_four_level_graph (企业四级穿透图谱·增量兼容)
+- **功能**: 查询企业四级向上股东与向下对外投资穿透图谱（`66b0a51fce5e524754b85009`）。
+- **参数**: `matchKeyword`（必需）、`keywordType`（可选，默认 `name`）。
+
 ## 测试验证
 
 ```bash
@@ -271,4 +279,4 @@ python -m py_compile server/mcp_server.py
 python -m unittest discover -s tests -v
 ```
 
-当前服务包含 3 个离线单元测试，验证 Tool 清单不变、企业基础信息只调用剩余三个 Product ID，并确保已移除的商品不会重新进入运行代码或 README。
+当前服务包含离线单元测试，验证原有 6 个基础 Tool 兼容性及新增 2 个股权穿透 Tool 契约，并确保已移除的商品不会重新进入运行代码或 README。
