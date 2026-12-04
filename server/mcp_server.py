@@ -273,7 +273,7 @@ def enterprise_get_enterprise_main_person_info(keyword: str) -> dict:
 @mcp.tool()
 def enterprise_get_actual_controller(matchKeyword: str, keywordType: str = "name") -> dict:
     """
-    查询企业实际控制人及其多层控股控制链路（兼容新增工具）。
+    查询企业实际控制人及其多层控股控制链路。
 
     参数:
       - matchKeyword: 企业名称、企业ID、注册号或统一社会信用代码 类型：string
@@ -294,7 +294,7 @@ def enterprise_get_actual_controller(matchKeyword: str, keywordType: str = "name
 @mcp.tool()
 def enterprise_get_four_level_graph(matchKeyword: str, keywordType: str = "name") -> dict:
     """
-    一次性查询企业四级股权与对外投资穿透图谱（兼容新增工具）。
+    一次性查询企业四级股权与对外投资穿透图谱。
 
     参数:
       - matchKeyword: 企业名称、企业ID、注册号或统一社会信用代码 类型：string

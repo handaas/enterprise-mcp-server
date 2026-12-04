@@ -11,6 +11,8 @@
 - 💰 企业对外投资信息
 - 🏪 企业分支机构信息
 - 👨‍💼 企业主要人员信息
+- 🧭 企业实际控制人查询
+- 🕸️ 企业四级股权穿透图谱
 
 ## 环境要求
 
@@ -226,6 +228,40 @@ python server/mcp_server.py streamable-http
   - `relatedEnterpriseCurrentNum`: 现任职企业数
   - `relatedEnterpriseHistoryNum`: 曾任职企业数
 
+### 7. enterprise_get_actual_controller
+**功能**: 查询企业实际控制人
+
+通过输入企业名称或统一社会信用代码查询企业的实际控制人及其控制链路与累计控制比例。
+
+**参数**:
+- `matchKeyword` (必需): 企业名称、企业ID、注册号或统一社会信用代码
+- `keywordType` (可选): 主体类型 - name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码，默认 `name`
+
+**返回值**:
+- `entityId`: 实际控制人主体ID
+- `name`: 实际控制人名称
+- `entityType`: 实际控制人类型
+- `percent`: 直接持股或表决比例
+- `percentTotal`: 累计控制比例
+- `pathCount`: 控制链路数量
+- `paths`: 多级控制路径明细
+
+### 8. enterprise_get_four_level_graph
+**功能**: 查询企业四级穿透图谱
+
+一次性查询企业四级向上股东与向下对外投资穿透图谱。
+
+**参数**:
+- `matchKeyword` (必需): 企业名称、企业ID、注册号或统一社会信用代码
+- `keywordType` (可选): 主体类型 - name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码，默认 `name`
+
+**返回值**:
+- `calHolderList`: 工商公示股东多级穿透树
+- `calStockHolderList`: 最新公示股东多级穿透树
+- `calInvestList`: 对外投资多级穿透树
+- `isHolderOverLength`: 股东列表是否超长截断
+- `isInvestOverLength`: 对外投资是否超长截断
+
 ## 使用注意事项
 
 1. **企业全称要求**: 在调用需要企业全称的接口时，需要先调用关键词模糊查询企业接口进行补全后，再调用该接口。
@@ -264,13 +300,13 @@ python server/mcp_server.py streamable-http
 2. 腾讯的高管团队信息
 3. 字节跳动的核心人员构成
 
-### enterprise_get_actual_controller (实际控制人查询·增量兼容)
-- **功能**: 查询企业实际控制人及其控制链路与累计控制比例（`669fa54f750987876317b308`）。
-- **参数**: `matchKeyword`（必需）、`keywordType`（可选，默认 `name`）。
+### enterprise_get_actual_controller (实际控制人查询)
+1. 广州探迹科技有限公司的实际控制人是谁？
+2. 查询某企业的实际控制链路与累计控制比例
 
-### enterprise_get_four_level_graph (企业四级穿透图谱·增量兼容)
-- **功能**: 查询企业四级向上股东与向下对外投资穿透图谱（`66b0a51fce5e524754b85009`）。
-- **参数**: `matchKeyword`（必需）、`keywordType`（可选，默认 `name`）。
+### enterprise_get_four_level_graph (企业四级穿透图谱)
+1. 查看广州探迹科技有限公司的四级股东与对外投资穿透图谱
+2. 穿透分析某公司的多层控股股东及对外投资结构
 
 ## 测试验证
 
@@ -279,4 +315,4 @@ python -m py_compile server/mcp_server.py
 python -m unittest discover -s tests -v
 ```
 
-当前服务包含离线单元测试，验证原有 6 个基础 Tool 兼容性及新增 2 个股权穿透 Tool 契约，并确保已移除的商品不会重新进入运行代码或 README。
+当前服务包含离线单元测试，用于验证各工具的接口定义与返回结构。
