@@ -13,6 +13,8 @@
 - 👨‍💼 企业主要人员信息
 - 🧭 企业实际控制人查询
 - 🕸️ 企业四级股权穿透图谱
+- 📑 企业招投标参与记录查询
+- ⚖️ 企业法律诉讼风险概况核查
 
 ## 环境要求
 
@@ -114,6 +116,21 @@ python server/mcp_server.py streamable-http
 
 
 ## 可用工具
+
+本服务共提供 **10 个工具**：
+
+| 序号 | 工具英文名 | 工具中文名 | 核心说明 |
+| ---: | --- | --- | --- |
+| 1 | `enterprise_get_keyword_search` | 关键词查询企业 | 关键词模糊查询企业 |
+| 2 | `enterprise_get_enterprise_base_info` | 工商照面 | 获取企业工商登记信息、企业简介与业务标签，识别主营业务方向 |
+| 3 | `enterprise_get_enterprise_holder_info` | 股东信息（工商公示及最新公示） | 获取企业工商公示与最新公示股东名单、持股比例及认缴出资情况 |
+| 4 | `enterprise_get_enterprise_invest_info` | 对外投资 | 查询企业控股及参股子公司清单、持股比例、认缴金额与经营状态 |
+| 5 | `enterprise_get_enterprise_branch_info` | 分支机构 | 查询企业全国分公司与营业部等工商分支机构清单及经营状态 |
+| 6 | `enterprise_get_enterprise_main_person_info` | 主要人员 | 查询工商公示的法定代表人、董事、监事与高级管理人员任职清单 |
+| 7 | `enterprise_get_actual_controller` | 实际控制人 | 识别企业最终实际控制人、表决/持股比例及多层控股路径 |
+| 8 | `enterprise_get_four_level_graph` | 企业四级图谱 | 一次性获取向上四级股东与向下四级对外投资结构，辅助关联关系排查 |
+| 9 | `enterprise_get_bidding_info` | 企业招投标信息 | 查询企业参与的招标与中标公告明细、标的物、项目地区与金额 |
+| 10 | `enterprise_get_litigation_risk_profile` | 法律诉讼风险概况 | 汇总法院公告、立案、开庭、裁判文书、被执行人、失信与限高等诉讼风险记录 |
 
 ### 1. enterprise_get_keyword_search
 **功能**: 关键词模糊查询企业
@@ -261,6 +278,35 @@ python server/mcp_server.py streamable-http
 - `calInvestList`: 对外投资多级穿透树
 - `isHolderOverLength`: 股东列表是否超长截断
 - `isInvestOverLength`: 对外投资是否超长截断
+
+### 9. enterprise_get_bidding_info
+**功能**: 企业招投标信息
+
+查询企业参与的招投标历史记录，返回公告标题、公告类型、招投标角色（招标/中标）、项目地区、标的物及中标/招标单位等信息。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id
+- `pageSize` (可选): 分页大小 - 一页最多获取50条数据
+- `keywordType` (可选): 主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码）
+- `pageIndex` (可选): 页码 - 默认从1开始
+
+**返回值**:
+- `total`: 招投标记录总数
+- `resultList`: 招投标列表（含 `biddingId`、`title`、`infoType`、`role`、`publishDate`、`projectRegion`、`subjectMatterList`、`projectAmount` 等）
+
+### 10. enterprise_get_litigation_risk_profile
+**功能**: 法律诉讼风险概况
+
+查询企业法律诉讼风险概况，汇总法院公告、立案公告、开庭公告、裁判文书、被执行人、失信被执行人及限制高消费等统计与明细。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `keywordType` (可选): 主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码）
+
+**返回值**:
+- `courtAnnouncementCount` / `filingCount` / `courtHearingCount`: 法院公告、立案与开庭统计
+- `judgmentCount` / `executedCount` / `dishonestCount` / `highConsumptionCount`: 裁判文书、被执行、失信与限高统计
+- 各类司法涉诉记录列表与风险概况明细
 
 ## 使用注意事项
 
